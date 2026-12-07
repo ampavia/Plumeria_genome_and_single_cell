@@ -1,0 +1,137 @@
+---
+title: "Genespace Syntelogs"
+author: "Anne Pavia"
+output:
+  html_document:
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(tidyverse)
+library(ggplot2)
+library(Seurat) 
+library(readxl)
+library(RColorBrewer)
+library(viridis)
+library(svglite) 
+library(patchwork)
+library(cowplot)
+library(ggpubr)
+library(GENESPACE)
+```
+
+```{r}
+#change the working directory path to match your own
+wd = "/scratch/ac05869/apocynaceae_comparative/Genespace/Apocynaceae_with_gese/wd"
+path2mcscanx = '/home/ac05869/miniconda/envs/genespace/bin'
+
+load("/scratch/ac05869/apocynaceae_comparative/Genespace/Apocynaceae_with_gese/wd/results/gsParams.rda")
+
+load("/scratch/ac05869/apocynaceae_comparative/Genespace/Apocynaceae_with_gese/wd/results/pangenes_cro_v3_ref_array.rda")
+
+load("/scratch/ac05869/apocynaceae_comparative/Genespace/Apocynaceae_with_gese/wd/results/pangenes_cnv.rda")
+
+#all syntelogs with array members for MEP/irioid/mia pathway id
+all_syntelogs <- pangenes2 %>%
+  mutate(
+    across(where(is.list),~ map_chr(.x, ~ paste(.x, collapse = ","))))
+all_syntelogs
+#write_tsv(all_syntelogs, file = '/work/crblab/ac05869/apocynaceae_comparative/genespace/Apocynaceae_with_gese/all_synteologs_showArray.tsv')
+
+## wrangle table to get syntelogs of plumeria and MIA producers
+syntelogs <- all_syntelogs %>%
+  select(repGene, P.rubra_A, P.rubra_B,Plumeria_Sp_A,Plumeria_Sp_B, G.sempervirens, C.roseus)
+
+syntelogs <- syntelogs %>%
+  rowwise() %>%
+  mutate(C.roseus = toString(C.roseus)) %>%
+  mutate(P.rubra_A = toString(P.rubra_A)) %>%
+  mutate(P.rubra_B = toString(P.rubra_B)) %>%
+  mutate(Plumeria_Sp_A = toString(Plumeria_Sp_A)) %>%
+  mutate(Plumeria_Sp_B = toString(Plumeria_Sp_B)) %>%
+  mutate(G.sempervirens = toString(G.sempervirens)) %>%
+  mutate(across(where(is.character), ~ gsub(",", ";", .))) %>%
+  filter(grepl("CRO", repGene))%>%
+  unique()
+syntelogs
+#write_delim(syntelogs, file = "/work/crblab/ac05869/apocynaceae_comparative/genespace/Apocynaceae_with_gese/cro_gels_plu_syntelogs.csv", delim = ",")
+
+#Annotate with Pathway genes. If the C.roseus gene is part of an array, and only the middle member is used as the reprGene. Manually searched the Croseus gene ID's against the all_syntelogs table to identify the middle gene member of arrays if the goi belongs to one
+path <- read_delim("/scratch/ac05869/nih/cath_pathway/cro_MIA_genes_2026-03_04.tsv", delim = '\t')
+test <- syntelogs %>%
+  right_join(path, by = "repGene") #check to see which pathway genes are not the representative gene
+
+path <- path %>%
+  rename("cro_v3" = "repGene")
+missing <- c("CRO_04G013510.1","CRO_03G003570.1","CRO_05G014340.1","CRO_05G008760.1","CRO_06G024630.1","CRO_05G017180.2","CRO_03G003800.1","CRO_06G008450.1","CRO_03G003150.3","CRO_02G001090.1")
+array <- all_syntelogs %>% 
+   filter(str_detect(C.roseus, paste(missing, collapse = "|"))) %>%
+   mutate(arrayID = str_extract(C.roseus, paste(missing, collapse = "|")))%>%
+  select(C.roseus, arrayID, repGene)
+
+new_path <- path %>%
+  left_join(array, by = c("cro_v3" = "arrayID")) %>%
+  mutate(repGene = case_when(
+    is.na(repGene) ~ cro_v3,
+    T~ repGene
+  )) %>%
+  rename("array.mem" = "C.roseus")
+#write_delim(new_path, file = "/work/crblab/ac05869/cro_MEP-MIA_pathway_with_arraymembers_2026-03-29.tsv", delim = "\t")
+#Now try again
+table <- syntelogs %>%
+  left_join(new_path, by = "repGene") %>%
+  rename("validated_gene" = "cro_v3")
+table
+write_delim(table, file = '/work/crblab/ac05869/apocynaceae_comparative/genespace/Apocynaceae_with_gese/annotated_MIA_syntelogs_cro-plu.csv', delim = ',')
+
+```
+#Riparian plots
+##riparian plot settings
+```{r}
+ggthemes <- ggplot2::theme(
+  panel.background = ggplot2::element_rect(fill = "white"))
+customPal <- colorRampPalette(c("darkorange", "gold", "skyblue", "darkblue", "darkslategray4", "purple", "darkred", "salmon", "darkgreen", "lightgreen", "violet", "maroon"))
+cols <- customPal(17)
+barplot(rep(1, 17), col = cols, border = NA, space = 0, axes = FALSE)
+cols
+```
+```{r}
+#Only with plumeria
+rip1 <- plot_riparian(
+  gsParam = gsParam, 
+  palette =customPal,
+  chrFill = "darkgrey",
+  addThemes = ggthemes,
+  refGenome = "Plumeria_Sp_A",
+  genomeIDs = c("Plumeria_Sp_A", "Plumeria_Sp_B", "P.rubra_A", "P.rubra_B"),
+  useRegions = FALSE,
+  forceRecalcBlocks = FALSE,
+  reorderBySynteny = TRUE,
+  chrLabFontSize = 12)
+
+ggsave(rip1$plotData$ggplotObj, file = "/work/crblab/ac05869/apocynaceae_comparative/genespace/Apocynaceae_with_gese/Plumeria_synteny_riparian_all.png")
+ggsave(rip1$plotData$ggplotObj, file = "/work/crblab/ac05869/apocynaceae_comparative/genespace/Apocynaceae_with_gese/Plumeria_synteny_riparian_all.svg")
+
+
+```
+
+```{r}
+#Plumeria and Croseus
+rip2 <- plot_riparian(
+  gsParam = gsParam, 
+  palette =customPal,
+  chrFill = "darkgrey",
+  addThemes = ggthemes,
+  refGenome = "Plumeria_Sp_A",
+  genomeIDs = c("C.roseus","Plumeria_Sp_A", "Plumeria_Sp_B", "P.rubra_A", "P.rubra_B"),
+  useRegions = FALSE,
+  forceRecalcBlocks = FALSE,
+  reorderBySynteny = TRUE,
+  chrLabFontSize = 8)
+
+ggsave(rip2$plotData$ggplotObj, file = "/work/crblab/ac05869/apocynaceae_comparative/genespace/Apocynaceae_with_gese/Plumeria_cros_synteny_riparian_all.png", width = 6, height = 6, units = "in")
+ggsave(rip2$plotData$ggplotObj, file = "/work/crblab/ac05869/apocynaceae_comparative/genespace/Apocynaceae_with_gese/Plumeria_cros_synteny_riparian_all.svg")
+
+
+```

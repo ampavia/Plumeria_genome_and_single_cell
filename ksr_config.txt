@@ -1,0 +1,81 @@
+[SPECIES]
+focal_species = PlumeriaSp
+# informal name of the species that will be used to perform the rate-adjustment
+
+newick_tree = (((((Apictum,(Gtenacissima,Hcarnosa)),PlumeriaSp),Croseus),Ascholaris),Athaliana);
+# input phylogenetic tree in newick format; use the informal names of the species
+
+latin_names = Athaliana:Arabidopsis thaliana,
+                    Croseus:Catharanthus roseus,
+                    Hcarnosa:Hoya carnosa,
+                    Apictum:Apocynum pictum,
+                    PlumeriaSp:Plumeria sp,
+                    Gtenacissima:Gongronemopsis tenacissima,
+                    Ascholaris:Alstonia scholaris
+# informal names associated to their scientific names through a colon and separated by comma
+
+fasta_filenames = Athaliana:/scratch/ac05869/apocynaceae_comparative/ksrates/data/wd/cds/Athaliana,
+                    Croseus:/scratch/ac05869/apocynaceae_comparative/ksrates/data/wd/cds/Croseus,
+                    Hcarnosa:/scratch/ac05869/apocynaceae_comparative/ksrates/data/wd/cds/Hcarnosa,
+                    Apictum:/scratch/ac05869/apocynaceae_comparative/ksrates/data/wd/cds/Apictum,
+                    PlumeriaSp:/scratch/ac05869/apocynaceae_comparative/ksrates/data/wd/cds/PlumeriaSp,
+                    Gtenacissima:/scratch/ac05869/apocynaceae_comparative/ksrates/data/wd/cds/Gtenacissima,
+                    Ascholaris:/scratch/ac05869/apocynaceae_comparative/ksrates/data/wd/cds/Ascholaris
+
+gff_filename = /work/crblab/ac05869/apocynaceae_comparative/genomes/plob_v4/plob_v4.SGA.hc_gene_models.repr.gff3
+
+# informal names associated to their fasta or gff filenames/paths through a colon and separated by commas
+
+peak_database_path = /scratch/ac05869/apocynaceae_comparative/ksrates/ortholog_peak_db.tsv
+ks_list_database_path = /scratch/ac05869/apocynaceae_comparative/ksrates/ortholog_ks_list_db.tsv
+# filenames/paths of the ortholog data databases
+
+
+[ANALYSIS SETTING]
+paranome = yes
+collinearity = yes
+reciprocal_retention = yes
+# analysis type for paralog data; allowed values: 'yes' and 'no'
+
+gff_feature = mRNA
+# keyword to parse the sequence type from the gff file (column 3); can be 'gene', 'mrna'...
+
+gff_attribute = ID
+# keyword to parse gene id from the gff file (column 9); can be 'id', 'name'...
+
+max_number_outgroups = 4
+# maximum number of outspecies/trios selected to rate-adjust each divergent species pair (default: 4)
+
+consensus_mode_for_multiple_outgroups = best outgroup
+# allowed values: 'mean among outgroups' or 'best outgroup' (default: 'mean among outgroups')
+
+
+[PARAMETERS]
+x_axis_max_limit_paralogs_plot = 5
+# highest value of the x axis in the mixed distribution plot (default: 5)
+
+bin_width_paralogs = 0.1
+# bin width in paralog ks histograms (default: 0.1, ten bins per unit)
+
+y_axis_max_limit_paralogs_plot = None
+# highest value of the y axis in the mixed distribution plot  (default: none)
+
+num_bootstrap_iterations = 200
+# number of bootstrap iterations for ortholog peak estimate
+
+divergence_colors = Red, MediumBlue, DarkGoldenrod, ForestGreen, HotPink, DarkCyan, SaddleBrown, Black
+# color of the divergence lines drawn in correspondence of the ortholog peaks
+# use color names/codes separated by comma and use at least as many colors as the number of divergence nodes
+
+x_axis_max_limit_orthologs_plots = 5
+# highest value of the x axis in the ortholog distribution plots (default: 5)
+
+bin_width_orthologs = 0.1
+# bin width in ortholog ks histograms (default: 0.1, ten bins per unit)
+
+max_ks_paralogs = 5
+# maximum paralog ks value accepted from ks data table (default: 5)
+
+max_ks_orthologs = 10
+# maximum ortholog ks value accepted from ks data table (default: 10)
+
