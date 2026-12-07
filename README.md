@@ -3,13 +3,12 @@
 
 ## Single cell analyses  
   
-1. **single_cell_workflow.txt** : Notes for running pipeline
-2. **pipseeker.sh** : demultiplex barcodes 
-3. **STAR_genome_index.sh** : index plob_v4 assembly
-4. **STAR_alignment.sh** : align reads
-5. **STARsolo_CellFiltering.sh** : apply the STARsolo EM algorithm
+1. **pipseeker.sh** : demultiplex barcodes 
+2. **STAR_genome_index.sh** : index plob_v4 assembly
+3. **STAR_alignment.sh** : align reads
+4. **STARsolo_CellFiltering.sh** : apply the STARsolo EM algorithm
 
-6. **plob_leaf_sc_seurat.Rmd** : processing, filtering, integrating, dimension reduction, annotating UMAPs, extracting counts matrices, and single-cell data-vis
+5. **plob_leaf_sc_seurat.Rmd** : processing, filtering, integrating, dimension reduction, annotating UMAPs, extracting counts matrices, and single-cell data-vis
 
 ## Genome analysis
 
